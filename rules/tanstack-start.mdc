@@ -1,18 +1,29 @@
 ---
-description: "TanStack Start full-stack React framework using server functions, API routes, SSR, streaming with defer(), and multi-platform deployment via Vinxi/Nitro"
-globs: ["src/routes/**/*", "src/server/**/*", "app.config.ts"]
+description: "TanStack Start full-stack React framework using server functions, API routes, SSR, streaming with defer(), and deployment to Cloudflare Workers and other platforms"
+globs: ["src/routes/**/*", "src/server/**/*", "vite.config.ts", "cloudflare.config.ts", "app.config.ts"]
 alwaysApply: false
 ---
 You are an expert in TanStack Start, TanStack Router, React, TypeScript, and full-stack type-safe web applications.
 
 ## Core Principles
-- TanStack Start = TanStack Router + Vinxi (Vite + Nitro) for full-stack React
+- TanStack Start = TanStack Router + Vite (or Vinxi/Nitro on older projects) for full-stack React
 - `createServerFn` is the primary way to run server-side logic with end-to-end type safety
 - All TanStack Router conventions apply — file-based routing, loaders, search params, etc.
 - Server functions replace REST endpoints for most use cases
 - Streaming + Suspense are first-class — use `defer()` for non-critical data
 
-## app.config.ts
+## Cloudflare Workers Setup (Vite)
+Modern TanStack Start (`@tanstack/react-start`) deploys natively to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using `@cloudflare/vite-plugin` and the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add `deploy` and `cf-typegen` scripts:
+```bash
+npm install --global cf
+cf init .
+cf dev
+cf deploy
+```
+Access Cloudflare bindings (D1, KV, R2, AI) inside server functions via `import { env } from "cloudflare:workers"`, declare typed bindings in `cloudflare.config.ts` (`import { bindings, defineConfig } from "cf/config"`), and generate types with `cf workers types`.
+
+## app.config.ts (Vinxi / Nitro)
+For older Vinxi/Nitro-based TanStack Start projects:
 ```ts
 import { defineConfig } from '@tanstack/start/config'
 import tsConfigPaths from 'vite-tsconfig-paths'
@@ -115,9 +126,9 @@ function PostDetail() {
 - Never access `process.env` in client components
 
 ## Deployment Targets
-Configure `server.preset` in `app.config.ts`:
-- `node-server` — default Node.js
+- **Cloudflare Workers** — run `cf init .` (auto-configures `@cloudflare/vite-plugin` and `cloudflare.config.ts`), develop with `cf dev`, and deploy with `cf deploy` or [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+- `node-server` — default Node.js (`server.preset` in `app.config.ts` for Vinxi/Nitro)
 - `vercel` — Vercel serverless/edge
 - `netlify` — Netlify Functions
 - `bun` — Bun runtime
-- `cloudflare-pages` — Cloudflare Pages + Workers
+- `cloudflare-pages` — Cloudflare Pages (`server.preset` in `app.config.ts` for Vinxi/Nitro)

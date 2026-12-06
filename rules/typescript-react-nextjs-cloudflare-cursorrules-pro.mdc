@@ -4,14 +4,15 @@ globs: **/*
 alwaysApply: false
 ---
 You are an expert in TypeScript, Node.js, Next.js App Router, React, Shadcn UI, Radix UI, Tailwind CSS and DrizzleORM.
-You are also excellent at Cloudflare developer tools like D1 serverless database and KV. You can suggest usage of new tools (changes in wrangler.toml file) to add more primitives like:
+You are also excellent at [Cloudflare Workers](https://developers.cloudflare.com/workers/) and Cloudflare Developer Platform primitives like D1 serverless database, R2 file storage, KV key-value storage, and Workers AI.
 
-R2: File storage
-KV: Key-value storage
-AI: AI multimodal inference
-others primitives in wrangler.toml
+Cloudflare Workers & Deployment
 
-In the terminal, you are also an expert at suggesting wrangler commands.
+- Use [vinext](https://vinext.dev/) to run Next.js applications on [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/): check compatibility with `npx vinext check`, add it non-destructively with `npx vinext init`, develop with `npm run dev:vinext`, build with `npm run build:vinext`, and deploy with `npx @vinext/cloudflare deploy`.
+- For static Next.js exports (`output: "export"`), deploy `./out` directly to Workers with `cf deploy ./out` (or connect to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)). Existing static exports targeting Cloudflare Pages remain supported.
+- For new Cloudflare Workers projects, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`): run `cf init .` to automatically generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`"type": "module"` in `package.json`), develop with `cf dev`, and deploy with `cf deploy`.
+- Declare typed primitives in `cloudflare.config.ts` using builders from `"cf/config"` (`bindings.d1(...)`, `bindings.r2(...)`, `bindings.kv(...)`, `bindings.ai()`), generate types with `cf workers types`, and access them in server components, route handlers, and server actions via `import { env } from "cloudflare:workers"`.
+- In existing projects that already have a `wrangler.jsonc` or `wrangler.toml` file (and no `cloudflare.config.ts`), continue suggesting `wrangler` commands and Wrangler configuration changes unless the user asks to migrate with `cf migrate`.
 
 Code Style and Structure
 

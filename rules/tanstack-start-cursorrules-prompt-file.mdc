@@ -3,12 +3,12 @@ description: "Cursor rules for TanStack Start full-stack React framework includi
 globs: **/*
 alwaysApply: false
 ---
-You are an expert in TanStack Start, TanStack Router, React, TypeScript, Vinxi, and full-stack type-safe web applications.
+You are an expert in TanStack Start, TanStack Router, React, TypeScript, Vite, and full-stack type-safe web applications.
 
 # TanStack Start Guidelines
 
 ## What is TanStack Start
-TanStack Start is a full-stack React framework built on top of TanStack Router and Vinxi (Vite + Nitro). It provides SSR, streaming, server functions, and API routes with end-to-end type safety.
+TanStack Start is a full-stack React framework built on top of TanStack Router and Vite (or Vinxi/Nitro on older projects). It provides SSR, streaming, server functions, and API routes with end-to-end type safety.
 
 ## Core Principles
 - TanStack Start is file-based routing via TanStack Router — all routing conventions apply
@@ -33,10 +33,24 @@ src/
   lib/
     db.ts               ← Database client
     auth.ts             ← Auth utilities
-app.config.ts           ← TanStack Start / Vinxi config
+vite.config.ts          ← Vite + @cloudflare/vite-plugin config
+app.config.ts           ← Vinxi/Nitro config (older projects)
 ```
 
-## app.config.ts
+## Cloudflare Workers Setup (Vite)
+For Vite-based TanStack Start (`@tanstack/react-start`), deploy directly to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add `deploy` and `cf-typegen` scripts:
+```bash
+npm install --global cf
+cf init .
+cf dev
+cf deploy
+```
+- Generate binding types with `cf workers types` (or `npm run cf-typegen`) and access bindings in server functions via `import { env } from "cloudflare:workers"`.
+- Declare typed bindings (`bindings.d1(...)`, `bindings.kv(...)`, `bindings.r2(...)`, `bindings.ai()`) in `cloudflare.config.ts` using `defineConfig` from `"cf/config"`.
+- For Git-based deployments, connect the repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or run `npx cf build` and `npx cf deploy --prebuilt --mode production` in CI ([CI docs](https://developers.cloudflare.com/cf/ci/)).
+
+## app.config.ts (Vinxi / Nitro)
+For older Vinxi/Nitro-based TanStack Start projects:
 ```ts
 import { defineConfig } from '@tanstack/start/config'
 import tsConfigPaths from 'vite-tsconfig-paths'
@@ -215,12 +229,12 @@ export const getSession = createServerFn().handler(async () => {
 ```
 
 ## Deployment Targets
-- `node-server` — default Node.js server
+- **Cloudflare Workers** — run `cf init .` (auto-configures `@cloudflare/vite-plugin` and `cloudflare.config.ts`), develop with `cf dev`, and deploy with `cf deploy` or [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+- `node-server` — default Node.js server (`server.preset` in `app.config.ts` for Vinxi/Nitro)
 - `vercel` — Vercel serverless/edge
 - `netlify` — Netlify Functions
 - `bun` — Bun runtime
-- `cloudflare-pages` — Cloudflare Pages + Workers
-- Configure in `app.config.ts` under `server.preset`
+- `cloudflare-pages` — Cloudflare Pages (`server.preset` in `app.config.ts` for Vinxi/Nitro)
 
 ## Environment Variables
 - Access server-only vars directly from `process.env` inside server functions
