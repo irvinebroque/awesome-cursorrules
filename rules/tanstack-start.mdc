@@ -13,11 +13,12 @@ You are an expert in TanStack Start, TanStack Router, React, TypeScript, and ful
 - Streaming + Suspense are first-class — use `defer()` for non-critical data
 
 ## Cloudflare Workers Setup (Vite)
-Modern TanStack Start (`@tanstack/react-start`) deploys natively to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using `@cloudflare/vite-plugin` and the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add `deploy` and `cf-typegen` scripts:
+Modern TanStack Start (`@tanstack/react-start` 1.132.0 or later) deploys natively to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using `@cloudflare/vite-plugin` and the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add a `deploy` script and, for TypeScript projects, `cf-typegen`:
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init .
 cf dev
+cf auth login  # If not already signed in
 cf deploy
 ```
 Access Cloudflare bindings (D1, KV, R2, AI) inside server functions via `import { env } from "cloudflare:workers"`, declare typed bindings in `cloudflare.config.ts` (`import { bindings, defineConfig } from "cf/config"`), and generate types with `cf workers types`.

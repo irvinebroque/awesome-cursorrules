@@ -10,9 +10,9 @@ Cloudflare Workers & Deployment
 
 - Use [vinext](https://vinext.dev/) to run Next.js applications on [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/): check compatibility with `npx vinext check`, add it non-destructively with `npx vinext init`, develop with `npm run dev:vinext`, build with `npm run build:vinext`, and deploy with `npx @vinext/cloudflare deploy`.
 - For static Next.js exports (`output: "export"`), deploy `./out` directly to Workers with `cf deploy ./out` (or connect to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)). Existing static exports targeting Cloudflare Pages remain supported.
-- For new Cloudflare Workers projects, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`): run `cf init .` to automatically generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`"type": "module"` in `package.json`), develop with `cf dev`, and deploy with `cf deploy`.
+- For new Cloudflare Workers projects, use the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf@latest`): run `cf init my-worker` for a new Worker or `cf init .` in a supported existing app to generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`"type": "module"` in `package.json`), develop with `cf dev`, and deploy with `cf deploy`.
 - Declare typed primitives in `cloudflare.config.ts` using builders from `"cf/config"` (`bindings.d1(...)`, `bindings.r2(...)`, `bindings.kv(...)`, `bindings.ai()`), generate types with `cf workers types`, and access them in server components, route handlers, and server actions via `import { env } from "cloudflare:workers"`.
-- In existing projects that already have a `wrangler.jsonc` or `wrangler.toml` file (and no `cloudflare.config.ts`), continue suggesting `wrangler` commands and Wrangler configuration changes unless the user asks to migrate with `cf migrate`.
+- In existing projects that already have a `wrangler.jsonc`, `wrangler.json`, or `wrangler.toml` file (and no `cloudflare.config.ts`), continue suggesting `wrangler` commands and Wrangler configuration changes unless the user asks to migrate with `cf migrate`.
 
 Code Style and Structure
 

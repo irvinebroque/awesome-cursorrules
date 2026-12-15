@@ -38,16 +38,17 @@ app.config.ts           ← Vinxi/Nitro config (older projects)
 ```
 
 ## Cloudflare Workers Setup (Vite)
-For Vite-based TanStack Start (`@tanstack/react-start`), deploy directly to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add `deploy` and `cf-typegen` scripts:
+For Vite-based TanStack Start (`@tanstack/react-start` 1.132.0 or later), deploy directly to [Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) using the [`cf` CLI](https://developers.cloudflare.com/cf/). With `"type": "module"` in `package.json`, run `cf init .` to auto-detect TanStack Start, add `cloudflare({ viteEnvironment: { name: "ssr" } })` to `vite.config.ts`, generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (`entrypoint: "@tanstack/react-start/server-entry"`), and add a `deploy` script and, for TypeScript projects, `cf-typegen`:
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf init .
 cf dev
+cf auth login  # If not already signed in
 cf deploy
 ```
 - Generate binding types with `cf workers types` (or `npm run cf-typegen`) and access bindings in server functions via `import { env } from "cloudflare:workers"`.
 - Declare typed bindings (`bindings.d1(...)`, `bindings.kv(...)`, `bindings.r2(...)`, `bindings.ai()`) in `cloudflare.config.ts` using `defineConfig` from `"cf/config"`.
-- For Git-based deployments, connect the repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or run `npx cf build` and `npx cf deploy --prebuilt --mode production` in CI ([CI docs](https://developers.cloudflare.com/cf/ci/)).
+- For Git-based deployments, connect the repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), or run `npx cf build` and `npx cf deploy --prebuilt` in CI ([CI docs](https://developers.cloudflare.com/cf/ci/)).
 
 ## app.config.ts (Vinxi / Nitro)
 For older Vinxi/Nitro-based TanStack Start projects:
